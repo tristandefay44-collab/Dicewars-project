@@ -1,0 +1,17 @@
+Cartes :
+Génerer la carte (int,int)-> Carte
+
+Trouver la liste des territoires -> lst<territoire>
+Trouver la liste des territoires adjacent à un territoire (territoire)-> lst<territoire>
+
+
+Trouver à qui est le territoire (territoire)-> joueur
+Trouver la plus longue chaines de territoire appartenant à un joueur (joueur)->  int
+Trouver le nombre de dé d'un territoire (territoire)-> int
+
+Stratégies du jeu :
+Attaquer le territoire depuis un autre -> joueur ou None
+
+joueur :
+ID
+couleur
