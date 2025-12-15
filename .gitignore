@@ -5,7 +5,7 @@
 
 /out
 /To Students
-/bin
 /.vs
 /.vscode
 /temp
+src/Commun/GuiConsole.cpp
