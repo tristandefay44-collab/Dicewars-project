@@ -9,3 +9,5 @@
 /.vscode
 /temp
 src/Commun/GuiConsole.cpp
+/venv
+/build
