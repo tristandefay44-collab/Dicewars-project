@@ -1,0 +1,156 @@
+==-------------------------------------------
+-- 2 players
+
+-- -> Starting Game
+
+-- P(#0): Basic strategylib(./bin/Windows/Debug/strategy.dll)
+--     From: Fabien Picarougne
+-- P(#1): Test strategy librarylib(./bin/Windows/Debug/strategydummy.dll)
+--     From: Fabien Picarougne
+WIN #0 (./bin/Windows/Debug/strategy.dll)
+
+-- -> Ending Game
+
+==-------------------------------------------
+-- 2 players
+
+-- -> Starting Game
+
+-- P(#0): Basic strategylib(./bin/Windows/Debug/strategy.dll)
+--     From: Fabien Picarougne
+-- P(#1): Test strategy librarylib(./bin/Windows/Debug/strategydummy.dll)
+--     From: Fabien Picarougne
+WIN #1 (./bin/Windows/Debug/strategydummy.dll)
+
+-- -> Ending Game
+
+==-------------------------------------------
+-- 2 players
+
+-- -> Starting Game
+
+-- P(#0): Basic strategylib(./bin/Windows/Debug/strategy.dll)
+--     From: Fabien Picarougne
+-- P(#1): Test strategy librarylib(./bin/Windows/Debug/strategydummy.dll)
+--     From: Fabien Picarougne
+WIN #0 (./bin/Windows/Debug/strategy.dll)
+
+-- -> Ending Game
+
+==-------------------------------------------
+-- 2 players
+
+-- -> Starting Game
+
+-- P(#0): Basic strategylib(./bin/Windows/Debug/strategy.dll)
+--     From: Fabien Picarougne
+-- P(#1): Test strategy librarylib(./bin/Windows/Debug/strategydummy.dll)
+--     From: Fabien Picarougne
+WIN #0 (./bin/Windows/Debug/strategy.dll)
+
+-- -> Ending Game
+
+==-------------------------------------------
+-- 2 players
+
+-- -> Starting Game
+
+-- P(#0): Basic strategylib(./bin/Windows/Debug/strategy.dll)
+--     From: Fabien Picarougne
+-- P(#1): Test strategy librarylib(./bin/Windows/Debug/strategydummy.dll)
+--     From: Fabien Picarougne
+WIN #0 (./bin/Windows/Debug/strategy.dll)
+
+-- -> Ending Game
+
+==-------------------------------------------
+-- 2 players
+
+-- -> Starting Game
+
+-- P(#0): Basic strategylib(./bin/Windows/Debug/strategy.dll)
+--     From: Fabien Picarougne
+-- P(#1): Test strategy librarylib(./bin/Windows/Debug/strategydummy.dll)
+--     From: Fabien Picarougne
+WIN #0 (./bin/Windows/Debug/strategy.dll)
+
+-- -> Ending Game
+
+==-------------------------------------------
+-- 2 players
+
+-- -> Starting Game
+
+-- P(#0): Basic strategylib(./bin/Windows/Debug/strategy.dll)
+--     From: Fabien Picarougne
+-- P(#1): Test strategy librarylib(./bin/Windows/Debug/strategydummy.dll)
+--     From: Fabien Picarougne
+WIN #0 (./bin/Windows/Debug/strategy.dll)
+
+-- -> Ending Game
+
+==-------------------------------------------
+-- 2 players
+
+-- -> Starting Game
+
+-- P(#0): Basic strategylib(./bin/Windows/Debug/strategy.dll)
+--     From: Fabien Picarougne
+-- P(#1): Test strategy librarylib(./bin/Windows/Debug/strategydummy.dll)
+--     From: Fabien Picarougne
+WIN #0 (./bin/Windows/Debug/strategy.dll)
+
+-- -> Ending Game
+
+==-------------------------------------------
+-- 2 players
+
+-- -> Starting Game
+
+-- P(#0): Basic strategylib(./bin/Windows/Debug/strategy.dll)
+--     From: Fabien Picarougne
+-- P(#1): Test strategy librarylib(./bin/Windows/Debug/strategydummy.dll)
+--     From: Fabien Picarougne
+WIN #0 (./bin/Windows/Debug/strategy.dll)
+
+-- -> Ending Game
+
+==-------------------------------------------
+-- 2 players
+
+-- -> Starting Game
+
+-- P(#0): Basic strategylib(./bin/Windows/Debug/strategy.dll)
+--     From: Fabien Picarougne
+-- P(#1): Test strategy librarylib(./bin/Windows/Debug/strategydummy.dll)
+--     From: Fabien Picarougne
+WIN #0 (./bin/Windows/Debug/strategy.dll)
+
+-- -> Ending Game
+
+==-------------------------------------------
+-- 2 players
+
+-- -> Starting Game
+
+-- P(#0): Basic strategylib(C:\Users\loicg\OneDrive\Bureau\Ecole\4A\C++\projet/bin/Windows/Debug/strategy.dll)
+--     From: Fabien Picarougne
+-- P(#1): Test strategy librarylib(C:\Users\loicg\OneDrive\Bureau\Ecole\4A\C++\projet/bin/Windows/Debug/strategydummy.dll)
+--     From: Fabien Picarougne
+WIN #0 (C:\Users\loicg\OneDrive\Bureau\Ecole\4A\C++\projet/bin/Windows/Debug/strategy.dll)
+
+-- -> Ending Game
+
+==-------------------------------------------
+-- 2 players
+
+-- -> Starting Game
+
+-- P(#0): Basic strategylib(C:\Users\loicg\OneDrive\Bureau\Ecole\4A\C++\projet/bin/Windows/Debug/strategy.dll)
+--     From: Fabien Picarougne
+-- P(#1): Test strategy librarylib(C:\Users\loicg\OneDrive\Bureau\Ecole\4A\C++\projet/bin/Windows/Debug/strategydummy.dll)
+--     From: Fabien Picarougne
+WIN #0 (C:\Users\loicg\OneDrive\Bureau\Ecole\4A\C++\projet/bin/Windows/Debug/strategy.dll)
+
+-- -> Ending Game
+
