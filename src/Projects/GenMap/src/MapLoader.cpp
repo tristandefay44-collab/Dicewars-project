@@ -1,10 +1,14 @@
 #include "MapLoader.h"
 #include "DefaultMap.h"
+#include "RandomMap.h"
+#include <iostream>
 
 SRegions* MapLoader::GenerateMap(unsigned int& r, unsigned int& c)
 {
 	Regions regions;
-	LoadDefaultMap(regions);
+	std::cout << "Le nouveau" << std::endl;
+	LoadRandomMap(regions,c,r);
+	//LoadDefaultMap(regions);
 	unsigned int nbR, nbC;
 	SRegions* sregions = ConvertMap(regions, nbR, nbC);
 	r = nbR;

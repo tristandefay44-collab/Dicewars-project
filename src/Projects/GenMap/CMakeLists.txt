@@ -13,6 +13,8 @@ add_library(${LIB_NAME} MODULE
  "src/DefaultMap.cpp"
  "src/DefaultMap.h"
  "src/interface_lib.h"
+ "src/RandomMap.h"
+ "src/RandomMap.cpp"
 )
 
 setup_opt(${LIB_NAME})
