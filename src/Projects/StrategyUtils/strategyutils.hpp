@@ -2,22 +2,18 @@
 #include <vector>
 #include <cstddef>
 #include "../../Commun/IStrategyLib.h"
-#include "../../Commun/IMapLib.h"
 
-// Un territoire est une région (indice dans SRegions.region)
-using Territoire = unsigned int;
+// Retourne la liste des cellules d'un joueur (composante connexe)
+std::vector<unsigned int> getCellsJoueur(const SMap& map, const SGameState& state, unsigned int joueurId);
 
-// Retourne la liste des indices de territoires (régions) présents dans la carte
-std::vector<Territoire> getListeTerritoires(const SRegions& regions);
+// Retourne les cellules voisines d'une cellule qui appartiennent à un propriétaire différent
+std::vector<unsigned int> getCellsEnnemisAdjacentes(const SMap& map, const SGameState& state, unsigned int cellId);
 
-// Retourne la liste des indices de territoires adjacents à un territoire donné (via la carte)
-std::vector<Territoire> getTerritoiresAdjacents(const SRegions& regions, const SMap& map, Territoire territoireId);
+// Retourne le nombre de dés d'une cellule
+unsigned int getNbDes(const SGameState& state, unsigned int cellId);
 
-// Retourne l'id du joueur propriétaire d'un territoire (majorité des cellules de la région)
-unsigned int getProprietaire(const SRegions& regions, const SGameState& state, Territoire territoireId);
+// Retourne le propriétaire d'une cellule
+unsigned int getProprietaire(const SGameState& state, unsigned int cellId);
 
-// Retourne la plus longue chaîne de territoires appartenant à un joueur (composante connexe de régions)
-int getPlusLongueChaine(const SRegions& regions, const SMap& map, const SGameState& state, unsigned int joueurId);
-
-// Retourne le nombre total de dés d'un territoire (somme sur les cellules de la région)
-unsigned int getNbDes(const SRegions& regions, const SGameState& state, Territoire territoireId);
+// Retourne la plus longue chaîne de cellules adjacentes appartenant à un joueur
+int getPlusLongueChaine(const SMap& map, const SGameState& state, unsigned int joueurId);
