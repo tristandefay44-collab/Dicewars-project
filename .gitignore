@@ -11,3 +11,4 @@
 src/Commun/GuiConsole.cpp
 /venv
 /build
+./CmakeLists.txt
