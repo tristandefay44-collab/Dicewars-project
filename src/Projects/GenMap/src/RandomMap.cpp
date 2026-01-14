@@ -10,6 +10,7 @@
 #include <chrono>
 using namespace std;
 
+//fonction qui renvoit les voisins d'une cellule en (x,y)
 vector<pair<unsigned int, unsigned int>> voisins_hex(unsigned int x, unsigned int y)
 {
     vector<pair<unsigned int, unsigned int>> voisins;
@@ -36,20 +37,20 @@ vector<pair<unsigned int, unsigned int>> voisins_hex(unsigned int x, unsigned in
     return voisins;
 }
 
+//fonction qui vérifie si les coordonnées x et y sont dans une grille de colonnes x lignes
 bool dans_grille(unsigned int x, unsigned int y, unsigned int colonnes, unsigned int lignes) {
-    return x < colonnes && y < lignes;  // Pas besoin de tester >= 0 avec unsigned
+    return x < colonnes && y < lignes;  //x et y sont des unsigned int donc pas besoin de vérifier si ils sont positifs
 }
 
-bool est_connexe_hex(const set<pair<unsigned int, unsigned int>>& toutes_les_cellules)
+//fonction qui permet de vérifier si la grille est connexe
+bool est_connexe(const set<pair<unsigned int, unsigned int>>& toutes_les_cellules)
 {
-    if (toutes_les_cellules.empty()) return true;
-
     set<pair<unsigned int, unsigned int>> visitees;
     queue<pair<unsigned int, unsigned int>> a_visiter;
 
     a_visiter.push(*toutes_les_cellules.begin());
     visitees.insert(*toutes_les_cellules.begin());
-
+    //Ce while permet de vérifier toutes le cellules atteignable depuis toutes_les_cellules.begin()
     while (!a_visiter.empty()) {
         auto cellule = a_visiter.front();
         a_visiter.pop();
@@ -62,10 +63,12 @@ bool est_connexe_hex(const set<pair<unsigned int, unsigned int>>& toutes_les_cel
         }
     }
 
+    //Si le nombres de cellules visitables est égal au nombre de cellules totales, c'est connexe
     return visitees.size() == toutes_les_cellules.size();
 }
 
-Regions decouper_regions_hex(const set<pair<unsigned int, unsigned int>>& toutes_les_cellules)
+//Cette fonction permet de découper une grille connexe en régions connexe
+Regions decouper_regions(const set<pair<unsigned int, unsigned int>>& toutes_les_cellules)
 {
     const unsigned int MIN_SIZE = 20;
     const unsigned int MAX_SIZE = 30;
@@ -74,21 +77,19 @@ Regions decouper_regions_hex(const set<pair<unsigned int, unsigned int>>& toutes
     
     Regions regions;
     set<pair<unsigned int, unsigned int>> non_visitees(toutes_les_cellules);
-    
+    // Du temps que toutes les cellules ne sont pas assignées
     while (!non_visitees.empty()) {
         vector<pair<unsigned int, unsigned int>> region;
         queue<pair<unsigned int, unsigned int>> a_visiter;
         
-        // Choisir le point de départ
         pair<unsigned int, unsigned int> start;
         
         if (regions.empty()) {
-            // Première région : n'importe quelle cellule
+            // A la première itération, on prends une cellule au hasar
             start = *non_visitees.begin();
         } else {
-            // Régions suivantes : OBLIGATOIREMENT une cellule qui touche une région existante
+            // Pour les autres itérations, on prends une cellule qui touche une région existante
             bool found = false;
-            
             for (const auto& reg : regions) {
                 for (const auto& cell : reg) {
                     vector<pair<unsigned int, unsigned int>> voisins = voisins_hex(cell.first, cell.second);
@@ -104,19 +105,20 @@ Regions decouper_regions_hex(const set<pair<unsigned int, unsigned int>>& toutes
                 if (found) break;
             }
             
+            // Si on a plus de cellules non assignées voisines d'une régions, on en prends une aléatoirement
             if (!found) {
                 start = *non_visitees.begin();
             }
         }
         
-        // Ajouter la cellule de départ
+        // On ajoute la cellule de départ à la région en court de création
         region.push_back(start);
         non_visitees.erase(start);
         
-        // Taille cible aléatoire
+        // On définie une taille  aléatoire de région 
         unsigned int taille_cible = MIN_SIZE + rand() % (MAX_SIZE - MIN_SIZE + 1);
         
-        // BFS pour construire la région - NE METTRE EN QUEUE QUE SI ON VA L'AJOUTER
+        // On utilise le BFS pour prendre autant de voisins qu'il le faut
         while (region.size() < taille_cible && !non_visitees.empty()) {
             // Chercher des voisins de la région actuelle
             bool added = false;
@@ -138,14 +140,14 @@ Regions decouper_regions_hex(const set<pair<unsigned int, unsigned int>>& toutes
                 if (region.size() >= taille_cible) break;
             }
             
-            // Si aucun voisin trouvé, arrêter (région isolée du reste)
+            // Si aucun voisin n'est trouvé, on arrête car c'est une région isolée du reste
             if (!added) break;
         }
         
         regions.push_back(region);
     }
     
-    // Fusionner les petites régions avec leurs voisines
+    // On fusionne ensuite les régions trop petites avec une de leurs voisines
     bool modifications = true;
     while (modifications) {
         modifications = false;
@@ -181,7 +183,7 @@ Regions decouper_regions_hex(const set<pair<unsigned int, unsigned int>>& toutes
         }
     }
     
-    // Supprimer les régions vides
+    // On supprime les régions vides après les fusions éventuelles
     regions.erase(
         remove_if(regions.begin(), regions.end(),
                  [](const vector<pair<unsigned int, unsigned int>>& r) { 
@@ -196,6 +198,7 @@ Regions decouper_regions_hex(const set<pair<unsigned int, unsigned int>>& toutes
 void LoadRandomMap(Regions& regions, unsigned int lignes, unsigned int colonnes)
 {
     bool connexe = false;
+    //On assigne une nouvelle graine d'aléatoire pour être sûr d'avoir tout le temps des cartes différentes 
     static bool firstTime = true;
     if (firstTime) {
         unsigned seed = (unsigned)std::chrono::high_resolution_clock::now()
@@ -206,49 +209,50 @@ void LoadRandomMap(Regions& regions, unsigned int lignes, unsigned int colonnes)
         std::cout << "Seed = " << seed << std::endl;
     }
 
+    // Cette boucle est là pour créer toute la carte et va se répétée jusqu'à ce qu'elle soit connexe
     set<pair<unsigned int, unsigned int>> Liste_hexa_set;
     while (!connexe) {
         std::cout << "Tour"<< std::endl;
         regions.clear();
-        Liste_hexa_set.clear();
 
-        // R�initialisation la liste compl�te � chaque it�ration
+        // On réinitialise tout à chaque itérations
+        Liste_hexa_set.clear();        
         for (unsigned int x = 0; x < colonnes; x++) {
             for (unsigned int y = 0; y < lignes; y++) {
                 Liste_hexa_set.insert({ x, y });
             }
         }
 
-        // Cr�ation de cellules "canc�reuses" avec set pour �viter doublons
-        set<pair<unsigned int, unsigned int>> Liste_hexa_cancereux_set;
+        // On créé des cellules malades avec un set pour éviter les doublons à cause de la propagation
+        set<pair<unsigned int, unsigned int>> Liste_hexa_malades_set;
 
         for (unsigned int x = 0; x < colonnes; x++) {
-            if (rand() % 8 == 1) Liste_hexa_cancereux_set.insert({ x, 0 });
-            if (rand() % 8 == 2) Liste_hexa_cancereux_set.insert({ x, lignes - 1 });
+            if (rand() % 8 == 1) Liste_hexa_malades_set.insert({ x, 0 });
+            if (rand() % 8 == 2) Liste_hexa_malades_set.insert({ x, lignes - 1 });
         }
 
         for (unsigned int y = 0; y < lignes; y++) {
-            if (rand() % 8 == 1) Liste_hexa_cancereux_set.insert({ 0, y });
-            if (rand() % 8 == 2) Liste_hexa_cancereux_set.insert({ colonnes - 1, y });
+            if (rand() % 8 == 1) Liste_hexa_malades_set.insert({ 0, y });
+            if (rand() % 8 == 2) Liste_hexa_malades_set.insert({ colonnes - 1, y });
         }
 
         unsigned int nombre_trou = lignes * colonnes / 8;
         for (unsigned int i = 0; i < nombre_trou; i++) {
-            Liste_hexa_cancereux_set.insert({
+            Liste_hexa_malades_set.insert({
                 static_cast<unsigned int>(rand() % colonnes),
                 static_cast<unsigned int>(rand() % lignes)
                 });
         }
 
-        // Propagation efficace avec set et queue
-        set<pair<unsigned int, unsigned int>> Liste_hexa_cancereux_final;
+         
+        set<pair<unsigned int, unsigned int>> Liste_hexa_malades_final;
         queue<pair<unsigned int, unsigned int>> file_propagation;
-
-        for (const auto& cell : Liste_hexa_cancereux_set) {
-            Liste_hexa_cancereux_final.insert(cell);
+        // On gère la propagation
+        for (const auto& cell : Liste_hexa_malades_set) {
+            Liste_hexa_malades_final.insert(cell);
             file_propagation.push(cell);
         }
-
+        // tant qu'il reste des cellules malades 
         while (!file_propagation.empty()) {
             auto cell = file_propagation.front();
             file_propagation.pop();
@@ -260,7 +264,7 @@ void LoadRandomMap(Regions& regions, unsigned int lignes, unsigned int colonnes)
             auto try_add = [&](unsigned int nx, unsigned int ny) {
                 if (nx < colonnes && ny < lignes) {
                     pair<unsigned int, unsigned int> nouvelle_cell = { nx, ny };
-                    if (Liste_hexa_cancereux_final.insert(nouvelle_cell).second) {
+                    if (Liste_hexa_malades_final.insert(nouvelle_cell).second) {
                         file_propagation.push(nouvelle_cell);
                     }
                 }
@@ -286,26 +290,26 @@ void LoadRandomMap(Regions& regions, unsigned int lignes, unsigned int colonnes)
             }
         }
 
-        // Supprimer les cellules canc�reuses qui ont au moins un voisin canc�reux
-        for (const auto& cellule : Liste_hexa_cancereux_final) {
-            bool a_voisin_cancereux = false;
+        // On supprime les cellules mortes sans voisines mortes
+        for (const auto& cellule : Liste_hexa_malades_final) {
+            bool a_voisin_malades = false;
             vector<pair<unsigned int, unsigned int>> voisins = voisins_hex(cellule.first, cellule.second);
 
             for (const auto& voisin : voisins) {
                 if (dans_grille(voisin.first, voisin.second, colonnes, lignes) &&
-                    Liste_hexa_cancereux_final.count(voisin)) {
-                    a_voisin_cancereux = true;
+                    Liste_hexa_malades_final.count(voisin)) {
+                    a_voisin_malades = true;
                     break;
                 }
             }
 
-            if (a_voisin_cancereux) {
+            if (a_voisin_malades) {
                 Liste_hexa_set.erase(cellule);
             }
         }
-
-        connexe = est_connexe_hex(Liste_hexa_set);
+        //on vérifie la connexité de la carte générée
+        connexe = est_connexe(Liste_hexa_set);
     }
 
-    regions = decouper_regions_hex(Liste_hexa_set);
+    regions = decouper_regions(Liste_hexa_set);
 }
