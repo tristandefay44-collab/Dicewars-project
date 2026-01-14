@@ -91,8 +91,13 @@ bool StrategyFast7::PlayTurn(unsigned int gameTurn, const SGameState* state, STu
 				if (threatCount < 0) threatCount = 0; // Éviter l'underflow
 				
 				float score = static_cast<float>(nbDesFrom - nbDesTo) - 0.5f * threatCount;
-				
+
+				if (score == 0 && nbDesFrom < 6) {
+					possibleMoves.push_back({cellFrom, cellTo, score + 0.1f});
+				}
+				else {
 				possibleMoves.push_back({cellFrom, cellTo, score});
+				}
 			}
 		}
 		
