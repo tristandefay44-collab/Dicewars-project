@@ -1,7 +1,7 @@
 #pragma once
 
 #include "../../../Commun/IStrategyLib.h"
-#include "StrategyFast7.h"
+#include "StrategyFast8.h"
 
 class Strategy : public IStrategy
 {
@@ -13,5 +13,5 @@ public:
 	void EndGame(unsigned int idWinner);
 
 protected:
-	StrategyFast7* Current;
+	StrategyFast8* Current;
 };

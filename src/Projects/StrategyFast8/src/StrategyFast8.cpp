@@ -50,7 +50,7 @@ bool StrategyFast8::PlayTurn(unsigned int gameTurn, const SGameState* state, STu
 		struct PossibleMove {
 			unsigned int cellFrom;
 			unsigned int cellTo;
-			float score;
+			unsigned int score;
 		};
 		
 		std::vector<PossibleMove> possibleMoves;
@@ -67,7 +67,7 @@ bool StrategyFast8::PlayTurn(unsigned int gameTurn, const SGameState* state, STu
 
 		// Stratégie renforcement : En cas de grand territoire, s'assurer qu'ils soient bien remplis
 		// Sinon s'assurer que les territoires possèdent en moyenne 6 dés
-		if (nbDesTotal < nbTerritoires * 6 && nbTerritoires > 8) {
+		if (nbTerritoires > 10 && nbDesTotal < nbTerritoires * 6 ) {
 			return false;
 		}
 
@@ -75,26 +75,26 @@ bool StrategyFast8::PlayTurn(unsigned int gameTurn, const SGameState* state, STu
 		for (unsigned int cellFrom : mesCells) {
 			unsigned int nbDesFrom = getNbDes(*state, cellFrom);
 			
+			if (nbDesFrom < 4) {
+				continue; // Trop risqué pour attaquer
+			}
+			else {
 			// Récupérer les cellules ennemies adjacentes
 			std::vector<unsigned int> ennemies = getCellsEnnemisAdjacentes(Map, *state, cellFrom);
-			
+
 			for (unsigned int cellTo : ennemies) {
 				unsigned int nbDesTo = getNbDes(*state, cellTo);
-
-				// Calculer un score pour ce mouvement
-				// Score = différence de dés - pénalité pour les cellules ennemies adjacentes à la cible
-				std::vector<unsigned int> threatList = getCellsEnnemisAdjacentes(Map, *state, cellTo);
-				int threatCount = static_cast<int>(threatList.size()) - 1;
-				if (threatCount < 0) threatCount = 0; // Éviter l'underflow
 				
-				float score = static_cast<float>(nbDesFrom - nbDesTo) - 0.5f * threatCount;
+				unsigned int score = 0;
 
-				if (score == 0 && nbDesFrom < 6) {
-					possibleMoves.push_back({cellFrom, cellTo, score + 0.1f});
+				if (nbDesTo >= nbDesFrom) {
+					continue;
 				}
 				else {
+				unsigned int score = nbDesFrom - nbDesTo;
 				possibleMoves.push_back({cellFrom, cellTo, score});
 				}
+			}
 			}
 		}
 		
