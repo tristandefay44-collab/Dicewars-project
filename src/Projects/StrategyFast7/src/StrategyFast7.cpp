@@ -84,9 +84,6 @@ bool StrategyFast7::PlayTurn(unsigned int gameTurn, const SGameState* state, STu
 			for (unsigned int cellTo : ennemies) {
 				unsigned int nbDesTo = getNbDes(*state, cellTo);
 				
-				// Stratégie prudente : attaquer seulement avec une marge de sécurité de +2 dés
-				if (nbDesFrom <= nbDesTo + 2) continue;
-				
 				// Calculer un score pour ce mouvement
 				// Score = différence de dés - pénalité pour les cellules ennemies adjacentes à la cible
 				std::vector<unsigned int> threatList = getCellsEnnemisAdjacentes(Map, *state, cellTo);

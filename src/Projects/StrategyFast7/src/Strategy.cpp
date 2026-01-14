@@ -6,8 +6,8 @@ API_EXPORT void InitStrategy(SInfo* info)
 {
 	std::cout << "InitStrategy" << std::endl;
 
-	info->SetName("Cautious Strategy Library");
-	info->AddMember("Zoé Goujon");
+	info->SetName("Fast7 Strategy Library");
+	info->AddMember("Tristan Defay");
 }
 
 API_EXPORT IStrategy* StrategyFactory()
@@ -25,7 +25,7 @@ API_EXPORT void StrategyDelete(IStrategy* obj)
 void Strategy::InitGame(unsigned int id, unsigned int nbPlayer, const SMap* map)
 {
 	if (Current) delete Current;
-	Current = new StrategyCautious(id, nbPlayer, map);
+	Current = new StrategyFast7(id, nbPlayer, map);
 }
 
 bool Strategy::PlayTurn(unsigned int gameTurn, const SGameState *state, STurn *turn)
