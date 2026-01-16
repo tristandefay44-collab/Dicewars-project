@@ -1,0 +1,28 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Lancer Dicewars et ouvrir GUI",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/bin/Linux/Debug/dicewars",
+            "args": [
+                "-s", "${workspaceFolder}/bin/Linux/Debug/strategyopportunist.so",
+                "-s", "${workspaceFolder}/bin/Linux/Debug/strategy.so",
+                "-m", "${workspaceFolder}/bin/Linux/Debug/genmap.so",
+                "--mapsize", "alea",
+                "-r", "${workspaceFolder}/bin/Linux/Debug/referee.so",
+                "-g", "${workspaceFolder}/bin/Linux/Debug/gui.so"
+            ],
+            "cwd": "${workspaceFolder}/bin/Linux/Debug",
+            "externalConsole": true,
+            "preLaunchTask": "open-mozilla-localhost"
+        }
+    ],
+    "compounds": [
+        {
+            "name": "Dicewars + Mozilla GUI",
+            "configurations": ["Lancer Dicewars et ouvrir GUI"]
+        }
+    ]
+}

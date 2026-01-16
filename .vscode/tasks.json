@@ -1,0 +1,19 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"type": "shell",
+			"label": "open-mozilla-localhost",
+			"command": "firefox http://localhost:5678",
+			"isBackground": false,
+			"group": "build"
+		},
+		{
+			"type": "shell",
+			"label": "open-chrome-localhost",
+			"command": "google-chrome http://localhost:5678",
+			"isBackground": false,
+			"group": "build"
+		}
+	]
+}
