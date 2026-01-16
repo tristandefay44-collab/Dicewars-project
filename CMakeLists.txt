@@ -21,4 +21,5 @@ add_subdirectory(src/Projects/GenMap)
 add_subdirectory(src/Projects/StrategyDummy)
 add_subdirectory(src/Projects/StrategyCautious)
 add_subdirectory(src/Projects/StrategyFast7)
+add_subdirectory(src/Projects/StrategyOpportunist)
 
