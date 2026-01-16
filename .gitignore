@@ -9,7 +9,6 @@
 src/Commun/GuiConsole.cpp
 /venv
 /build
-/CMakeLists.txt
 run_batch_games.py
 /.vs
 /.vscode
