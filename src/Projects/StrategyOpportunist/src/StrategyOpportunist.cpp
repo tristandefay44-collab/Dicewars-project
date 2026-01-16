@@ -51,15 +51,15 @@ float StrategyOpportunist::eval(unsigned int cellFrom, unsigned int cellTo, cons
     unsigned int nbDesFrom = getNbDes(state, cellFrom);
     unsigned int nbDesTo = getNbDes(state, cellTo);
 
-    // 1. Avantage en dés (critère principal)
+    // Avantage en dés (critère principal)
     score += (nbDesFrom - nbDesTo) * 3;
 
-    // 2. Bonus cible faible
+    // Bonus cible faible
     if (nbDesTo <= 2)
         score += 4;
 
-    // 3. Solidité du territoire conquis
-    int diceAfterWin = nbDesFrom - 1;
+    // Solidité du territoire conquis
+    unsigned int diceAfterWin = (nbDesFrom > 0) ? nbDesFrom - 1 : 0;
     if (diceAfterWin >= 4)
         score += 4;
     else if (diceAfterWin == 3)
@@ -67,12 +67,43 @@ float StrategyOpportunist::eval(unsigned int cellFrom, unsigned int cellTo, cons
     else
         score -= 6; // trop fragile
 
-    // 4. Exposition du territoire conquis
+    // Exposition du territoire conquis (ajusté selon le nombre de joueurs)
     std::vector<unsigned int> enemyNeighbors = getCellsEnnemisAdjacentes(Map, state, cellTo);
-    int enemyAround = enemyNeighbors.size();
-    score -= enemyAround * 2;
+    unsigned int enemyAround = static_cast<unsigned int>(enemyNeighbors.size());
+    
+    // En 1v1 : moins de pénalité (un seul ennemi possible)
+    // En multijoueur : pénalité forte (chaînes de revanches)
+    unsigned int exposurePenalty = 2;
+    if (NbPlayer > 2) {
+        exposurePenalty = 4;
+        // Pénalité supplémentaire basée sur la force des ennemis adjacents
+        for (unsigned int neighborId : enemyNeighbors) {
+            unsigned int neighborDice = getNbDes(state, neighborId);
+            if (neighborDice > diceAfterWin) {
+                score -= 3; // Ennemi plus fort = dangereux
+            }
+        }
+    }
+    score -= enemyAround * exposurePenalty;
 
     return static_cast<float>(score);
+}
+
+bool StrategyOpportunist::isEnemyTerritorySurrounded(unsigned int cellId, const SGameState& state)
+{
+    pSCell cell = &Map.cells[cellId];
+    if (cell->infos.owner == Id || cell->nbNeighbors == 0) {
+        return false; // Pas un territoire ennemi ou pas de voisins
+    }
+    
+    // Vérifier que tous les voisins sont nos territoires
+    for (unsigned int i = 0; i < cell->nbNeighbors; ++i) {
+        if (cell->neighbors[i]->infos.owner != Id) {
+            return false; // Au moins un voisin n'est pas à nous
+        }
+    }
+    
+    return true; // Tous les voisins sont nos territoires
 }
 
 bool StrategyOpportunist::PlayTurn(unsigned int gameTurn, const SGameState* state, STurn* turn)
@@ -80,41 +111,96 @@ bool StrategyOpportunist::PlayTurn(unsigned int gameTurn, const SGameState* stat
     try {
         float bestScore = -std::numeric_limits<float>::infinity();
         std::pair<unsigned int, unsigned int> bestAttack = {0, 0};
-        // Early game = plus agressif
-        bool early = (gameTurn < 5);
+        std::pair<unsigned int, unsigned int> fallbackAttack = {0, 0};
+        bool hasFallback = false;
+        
+        // Adapter l'agressivité selon le nombre de joueurs
+        bool isMultiplayer = (NbPlayer > 2);
+        
+        // Chercher d'abord un territoire ennemi encerclé
+        std::pair<unsigned int, unsigned int> surroundedAttack = {0, 0};
+        float surroundedScore = -std::numeric_limits<float>::infinity();
+        bool hasSurroundedTarget = false;
+        
         std::vector<unsigned int> mesCells = getCellsJoueur(Map, *state, Id);
         for (unsigned int cellFrom : mesCells) {
             unsigned int nbDesFrom = getNbDes(*state, cellFrom);
-            unsigned int minDes = early ? 3 : 4;
+            
+            // Seuils de dés minimum selon le mode
+            unsigned int minDes = isMultiplayer ? 4 : 3;
             if (nbDesFrom < minDes) continue;
+            
             std::vector<unsigned int> ennemies = getCellsEnnemisAdjacentes(Map, *state, cellFrom);
             for (unsigned int cellTo : ennemies) {
                 unsigned int nbDesTo = getNbDes(*state, cellTo);
-                // Nouvelle règle : si ennemi a 1 dé et nous > 2, on attaque
-                if (nbDesTo == 1 && nbDesFrom > 2) {
+                bool isSurrounded = isEnemyTerritorySurrounded(cellTo, *state);
+                
+                // Règle agressif spéciale : cible solitaire (1 dé)
+                // En 1v1 : attaquer si nous avons > 2
+                // En multijoueur : seulement si nous avons > 3 (plus sûr)
+                unsigned int minDiceForLoneTarget = isMultiplayer ? 4 : 3;
+                if (nbDesTo == 1 && nbDesFrom > minDiceForLoneTarget) {
                     turn->cellFrom = cellFrom;
                     turn->cellTo = cellTo;
                     return true;
                 }
-                if (early) {
-                    // Early : attaque même si l'écart est faible
-                    if (nbDesFrom < nbDesTo + 1) continue;
-                } else {
-                    if (nbDesFrom < nbDesTo + 2) continue;
-                    if (nbDesFrom - 1 < 3) continue;
+                
+                // Seuils d'avantage selon le mode
+                unsigned int diceAdvantageNeeded = isMultiplayer ? 3 : 2;
+                
+                // Pour les territoires encerclés : attaquer avec n'importe quel avantage
+                if (isSurrounded && nbDesFrom > nbDesTo) {
+                    float score = eval(cellFrom, cellTo, *state);
+                    if (score > surroundedScore) {
+                        surroundedScore = score;
+                        surroundedAttack = {cellFrom, cellTo};
+                        hasSurroundedTarget = true;
+                    }
+                    continue;
                 }
+                
+                if (nbDesFrom < nbDesTo + diceAdvantageNeeded) {
+                    // Fallback : si dés égaux ou proches, sauvegarder comme option de secours
+                    if (nbDesFrom >= nbDesTo && nbDesFrom <= nbDesTo + 1) {
+                        fallbackAttack = {cellFrom, cellTo};
+                        hasFallback = true;
+                    }
+                    continue;
+                }
+                
+                // Vérifier que nous gardons assez de dés après victoire
+                unsigned int diceAfterWin = (nbDesFrom > 0) ? nbDesFrom - 1 : 0;
+                unsigned int minDiceAfterWin = isMultiplayer ? 3 : 2;
+                if (diceAfterWin < minDiceAfterWin) continue;
+                
                 float score = eval(cellFrom, cellTo, *state);
-                if (early) score += 5; // Bonus early
                 if (score > bestScore) {
                     bestScore = score;
                     bestAttack = {cellFrom, cellTo};
                 }
             }
         }
-        if (bestScore > 0) {
+        
+        // Priorité 1 : Territoire encerclé (peu importe le score)
+        if (hasSurroundedTarget) {
+            turn->cellFrom = surroundedAttack.first;
+            turn->cellTo = surroundedAttack.second;
+            return true;
+        }
+        
+        // Priorité 2 : Attaque optimale
+        float minScore = isMultiplayer ? 2.0f : 0.0f;
+        if (bestScore > minScore) {
             turn->cellFrom = bestAttack.first;
             turn->cellTo = bestAttack.second;
             return true;
+
+        } else if (hasFallback) {
+            // Priorité 3 : Option à dés égaux
+            turn->cellFrom = fallbackAttack.first;
+            turn->cellTo = fallbackAttack.second;
+            return true;
+            
         } else {
             return false;
         }
@@ -126,5 +212,3 @@ bool StrategyOpportunist::PlayTurn(unsigned int gameTurn, const SGameState* stat
         return false;
     }
 }
-
-

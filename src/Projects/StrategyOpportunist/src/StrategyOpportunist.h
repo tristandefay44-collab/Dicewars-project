@@ -17,6 +17,7 @@ public:
 
 protected:
 	float eval(unsigned int cellFrom, unsigned int cellTo, const SGameState& state);
+	bool isEnemyTerritorySurrounded(unsigned int cellId, const SGameState& state);
 
 protected:
 	const unsigned int Id;
