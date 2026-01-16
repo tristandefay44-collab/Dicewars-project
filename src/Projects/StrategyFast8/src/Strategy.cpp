@@ -34,11 +34,12 @@ bool Strategy::PlayTurn(unsigned int gameTurn, const SGameState *state, STurn *t
 	return(false);
 }
 
-void Strategy::EndGame(unsigned int /*idWinner*/)
+void Strategy::EndGame(unsigned int idWinner)
 {
-	if (Current)
-	{
-		delete Current;
-		Current = nullptr;
-	}
+    std::cout << "Vainqueur : " << idWinner << std::endl;
+    if (Current)
+    {
+        delete Current;
+        Current = nullptr;
+    }
 }

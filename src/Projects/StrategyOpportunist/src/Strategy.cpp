@@ -6,8 +6,8 @@ API_EXPORT void InitStrategy(SInfo* info)
 {
 	std::cout << "InitStrategy" << std::endl;
 
-	info->SetName("Fast7 Strategy Library");
-	info->AddMember("Tristan Defay");
+	info->SetName("Opportunist Strategy Library");
+	info->AddMember("Zoé Goujon");
 }
 
 API_EXPORT IStrategy* StrategyFactory()
@@ -34,11 +34,12 @@ bool Strategy::PlayTurn(unsigned int gameTurn, const SGameState *state, STurn *t
 	return(false);
 }
 
-void Strategy::EndGame(unsigned int /*idWinner*/)
+void Strategy::EndGame(unsigned int idWinner)
 {
-	if (Current)
-	{
-		delete Current;
-		Current = nullptr;
-	}
+    std::cout << "Vainqueur : " << idWinner << std::endl;
+    if (Current)
+    {
+        delete Current;
+        Current = nullptr;
+    }
 }

@@ -77,52 +77,54 @@ float StrategyOpportunist::eval(unsigned int cellFrom, unsigned int cellTo, cons
 
 bool StrategyOpportunist::PlayTurn(unsigned int gameTurn, const SGameState* state, STurn* turn)
 {
-	try {
-		float bestScore = -std::numeric_limits<float>::infinity();
-		std::pair<unsigned int, unsigned int> bestAttack = {0, 0};
-		
-		// Récupérer toutes les cellules du joueur
-		std::vector<unsigned int> mesCells = getCellsJoueur(Map, *state, Id);
-		
-		// Analyser chaque cellule du joueur
-		for (unsigned int cellFrom : mesCells) {
-			unsigned int nbDesFrom = getNbDes(*state, cellFrom);
-			
-			if (nbDesFrom < 4) continue;
-			
-			// Récupérer les cellules ennemies adjacentes
-			std::vector<unsigned int> ennemies = getCellsEnnemisAdjacentes(Map, *state, cellFrom);
-			
-			for (unsigned int cellTo : ennemies) {
-				unsigned int nbDesTo = getNbDes(*state, cellTo);
-				
-				if (nbDesFrom < nbDesTo + 2) continue;
-				if (nbDesFrom - 1 < 3) continue;
-				
-				// Calculer un score pour ce mouvement
-				float score = eval(cellFrom, cellTo, *state);
-				
-				if (score > bestScore) {
-					bestScore = score;
-					bestAttack = {cellFrom, cellTo};
-				}
-			}
-		}
-		
-		if (bestScore > 0) {
-			turn->cellFrom = bestAttack.first;
-			turn->cellTo = bestAttack.second;
-			return true;
-		} else {
-			return false;
-		}
-	} catch (const std::exception& e) {
-		std::cerr << "Exception in PlayTurn (Player " << Id << "): " << e.what() << std::endl;
-		return false;
-	} catch (...) {
-		std::cerr << "Unknown exception in PlayTurn (Player " << Id << ")" << std::endl;
-		return false;
-	}
+    try {
+        float bestScore = -std::numeric_limits<float>::infinity();
+        std::pair<unsigned int, unsigned int> bestAttack = {0, 0};
+        // Early game = plus agressif
+        bool early = (gameTurn < 5);
+        std::vector<unsigned int> mesCells = getCellsJoueur(Map, *state, Id);
+        for (unsigned int cellFrom : mesCells) {
+            unsigned int nbDesFrom = getNbDes(*state, cellFrom);
+            unsigned int minDes = early ? 3 : 4;
+            if (nbDesFrom < minDes) continue;
+            std::vector<unsigned int> ennemies = getCellsEnnemisAdjacentes(Map, *state, cellFrom);
+            for (unsigned int cellTo : ennemies) {
+                unsigned int nbDesTo = getNbDes(*state, cellTo);
+                // Nouvelle règle : si ennemi a 1 dé et nous > 2, on attaque
+                if (nbDesTo == 1 && nbDesFrom > 2) {
+                    turn->cellFrom = cellFrom;
+                    turn->cellTo = cellTo;
+                    return true;
+                }
+                if (early) {
+                    // Early : attaque même si l'écart est faible
+                    if (nbDesFrom < nbDesTo + 1) continue;
+                } else {
+                    if (nbDesFrom < nbDesTo + 2) continue;
+                    if (nbDesFrom - 1 < 3) continue;
+                }
+                float score = eval(cellFrom, cellTo, *state);
+                if (early) score += 5; // Bonus early
+                if (score > bestScore) {
+                    bestScore = score;
+                    bestAttack = {cellFrom, cellTo};
+                }
+            }
+        }
+        if (bestScore > 0) {
+            turn->cellFrom = bestAttack.first;
+            turn->cellTo = bestAttack.second;
+            return true;
+        } else {
+            return false;
+        }
+    } catch (const std::exception& e) {
+        std::cerr << "Exception in PlayTurn (Player " << Id << "): " << e.what() << std::endl;
+        return false;
+    } catch (...) {
+        std::cerr << "Unknown exception in PlayTurn (Player " << Id << ")" << std::endl;
+        return false;
+    }
 }
 
 

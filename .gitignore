@@ -5,10 +5,9 @@
 
 /out
 /To Students
-/.vs
-/.vscode
 /temp
 src/Commun/GuiConsole.cpp
 /venv
 /build
-./CmakeLists.txt
+/CMakeLists.txt
+run_batch_games.py
